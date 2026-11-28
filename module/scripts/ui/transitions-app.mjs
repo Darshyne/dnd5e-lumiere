@@ -19,7 +19,7 @@ let AppClass = null;
 export const TransitionsApp = () => AppClass ??= class TransitionsApp extends foundry.applications.api.ApplicationV2 {
   static DEFAULT_OPTIONS = {
     id: "dnd5e-lumiere-transitions",
-    classes: ["dnd5e-lumiere-transitions"],
+    classes: ["dnd5e-lumiere-transitions", "das-themed"],
     window: { title: "DND5E_LUMIERE.Transitions.Title", icon: "fa-solid fa-film", resizable: true },
     position: { width: 680, height: 720 }
   };
@@ -179,7 +179,7 @@ export const TransitionsApp = () => AppClass ??= class TransitionsApp extends fo
     const entry = customTransitions().find(t => t.id === id);
     if ( !entry ) return;
     const ok = await foundry.applications.api.DialogV2.confirm({
-      window: { title: "DND5E_LUMIERE.Transitions.Remove" },
+      classes: ["das-themed"], window: { title: "DND5E_LUMIERE.Transitions.Remove" },
       content: `<p>${esc(loc("DND5E_LUMIERE.Transitions.RemoveConfirm", { id }))}</p>`
     });
     if ( !ok ) return;
