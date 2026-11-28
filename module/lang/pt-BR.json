@@ -21,6 +21,15 @@
         "Name": "Sombras projetadas pelas luzes",
         "Hint": "As duas fontes de luz mais fortes que iluminam um token projetam sua sombra na direção oposta."
       },
+      "fallenShadows": {
+        "Name": "Sombras de criaturas caídas",
+        "Hint": "Quais criaturas deitadas no chão perdem a sombra de contato e as sombras projetadas. A sombra volta assim que a condição acaba.",
+        "Choices": {
+          "down": "Nenhuma para criaturas mortas, derrotadas, caídas ou inconscientes",
+          "defeated": "Nenhuma apenas para criaturas mortas ou derrotadas",
+          "keep": "Todas as criaturas mantêm suas sombras"
+        }
+      },
       "contactSize": {
         "Name": "Tamanho da sombra de contato",
         "Hint": "Diâmetro da sombra em relação ao token (1 = mesma largura; acima de 1, a sombra aparece ao redor da imagem, o que é necessário para retratos circulares opacos)."

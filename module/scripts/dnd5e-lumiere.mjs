@@ -14,6 +14,7 @@ import { refreshAllCastShadows, removeCastShadows, syncCastShadows } from "./can
 import { removeContactShadow, syncContactShadow } from "./canvas/contact-shadow.mjs";
 import { markDirty as refreshDarkvisionBlur, registerDarkvisionBlur } from "./canvas/darkvision-blur.mjs";
 import { referenceToken } from "./canvas/elevation.mjs";
+import { registerFallen } from "./canvas/fallen.mjs";
 import { holdFacing, registerFacing, removeFacing, trackFacing } from "./canvas/facing.mjs";
 import { registerFacingConfig } from "./ui/facing-config.mjs";
 import { removeHeight, startJump, syncHeight } from "./canvas/hover.mjs";
@@ -66,6 +67,8 @@ Hooks.once("init", () => {
   registerFacing(token => syncPerspective(token));
   registerFacingConfig();
   registerCarriedSounds();
+  // Dead, defeated, prone or unconscious: shadows go, and come back when the status does.
+  registerFallen(token => syncToken(token));
   registerTransitionSettings();
   registerSettingsWindow();
   game.modules.get(MODULE_ID).api = { transitions: transitionsApi };

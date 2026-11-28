@@ -21,6 +21,15 @@
         "Name": "Ombre proiettate dalle luci",
         "Hint": "Le due luci più forti che illuminano un token ne proiettano l'ombra dal lato opposto."
       },
+      "fallenShadows": {
+        "Name": "Ombre delle creature a terra",
+        "Hint": "Quali creature distese a terra perdono l'ombra di contatto e le ombre proiettate. L'ombra torna appena la condizione finisce.",
+        "Choices": {
+          "down": "Nessuna per creature morte, sconfitte, prone o prive di sensi",
+          "defeated": "Nessuna solo per creature morte o sconfitte",
+          "keep": "Tutte le creature mantengono le ombre"
+        }
+      },
       "contactSize": {
         "Name": "Dimensione dell'ombra di contatto",
         "Hint": "Diametro dell'ombra rispetto al token (1 = stessa larghezza; sopra 1 sporge dall'immagine, necessario per un ritratto tondo opaco)."

@@ -21,6 +21,7 @@
  */
 
 import { castsNoShadow } from "../core/shadowless.mjs";
+import { isFallenToken } from "./fallen.mjs";
 import {
   CAST_DEFAULTS, castShadowGeometry, directionalShadowGeometry, flicker, lightIntensity, pickLights
 } from "../core/cast-shadow.mjs";
@@ -45,7 +46,8 @@ let tickerAdded = false;
 
 export function syncCastShadows(token) {
   const mesh = token.mesh;
-  if ( token.destroyed || !mesh || mesh.destroyed || !setting("lightShadows") || castsNoShadow(token.document) ) return removeCastShadows(token);
+  if ( token.destroyed || !mesh || mesh.destroyed || !setting("lightShadows") || castsNoShadow(token.document)
+    || isFallenToken(token) ) return removeCastShadows(token);
   const pool = pools.get(token) ?? [];
   pools.set(token, pool);
 

@@ -21,6 +21,15 @@
         "Name": "Ombres portées par les lumières",
         "Hint": "Les deux lumières les plus fortes qui éclairent un token projettent son ombre à l'opposé."
       },
+      "fallenShadows": {
+        "Name": "Ombres des créatures à terre",
+        "Hint": "Quelles créatures étendues au sol perdent leur ombre de contact et leurs ombres portées. L’ombre revient dès que l’état disparaît.",
+        "Choices": {
+          "down": "Aucune pour les créatures mortes, vaincues, à terre ou inconscientes",
+          "defeated": "Aucune pour les créatures mortes ou vaincues seulement",
+          "keep": "Toutes les créatures gardent leurs ombres"
+        }
+      },
       "contactSize": {
         "Name": "Taille de l'ombre de contact",
         "Hint": "Diamètre de l'ombre par rapport au token (1 = même largeur ; au-dessus de 1 elle dépasse de l'image, nécessaire pour un portrait rond opaque)."

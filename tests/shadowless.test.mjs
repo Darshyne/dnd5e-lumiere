@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { castsNoShadow } from "../module/scripts/core/shadowless.mjs";
+import { FALLEN_MODES, castsNoShadow, isFallen } from "../module/scripts/core/shadowless.mjs";
 
 const npc = type => ({ actor: { system: { details: { type } } } });
 
@@ -26,5 +26,34 @@ describe("castsNoShadow", () => {
     expect(castsNoShadow(npc({ value: "custom", custom: "Trapper" }))).toBe(false);
     expect(castsNoShadow({ flags: {} })).toBe(false);
     expect(castsNoShadow(null)).toBe(false);
+  });
+});
+
+describe("isFallen", () => {
+  const st = (...ids) => new Set(ids);
+
+  it("a dead or defeated creature lies on the ground in both active modes", () => {
+    for ( const mode of [FALLEN_MODES.down, FALLEN_MODES.defeated] ) {
+      expect(isFallen({ statuses: st("dead") }, mode)).toBe(true);
+      expect(isFallen({ statuses: st(), defeated: true }, mode)).toBe(true);
+      expect(isFallen({ statuses: st("ko"), deadStatus: "ko" }, mode)).toBe(true);
+    }
+  });
+
+  it("prone and unconscious count only in the default mode", () => {
+    expect(isFallen({ statuses: st("prone") })).toBe(true);
+    expect(isFallen({ statuses: ["unconscious", "incapacitated"] }, FALLEN_MODES.down)).toBe(true);
+    expect(isFallen({ statuses: st("prone") }, FALLEN_MODES.defeated)).toBe(false);
+    expect(isFallen({ statuses: st("unconscious") }, FALLEN_MODES.defeated)).toBe(false);
+  });
+
+  it("\"keep\" never hides a shadow", () => {
+    expect(isFallen({ statuses: st("dead", "prone"), defeated: true }, FALLEN_MODES.keep)).toBe(false);
+  });
+
+  it("a standing creature keeps its shadow", () => {
+    expect(isFallen({ statuses: st("poisoned", "grappled", "incapacitated") })).toBe(false);
+    expect(isFallen({})).toBe(false);
+    expect(isFallen()).toBe(false);
   });
 });

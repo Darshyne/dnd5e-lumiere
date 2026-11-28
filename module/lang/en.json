@@ -21,6 +21,15 @@
         "Name": "Light-cast shadows",
         "Hint": "The two strongest lights on a token cast its shadow away from them."
       },
+      "fallenShadows": {
+        "Name": "Shadows of fallen creatures",
+        "Hint": "Which creatures lying on the ground lose their contact and light-cast shadows. Shown again as soon as the status goes.",
+        "Choices": {
+          "down": "None for dead, defeated, prone or unconscious creatures",
+          "defeated": "None for dead or defeated creatures only",
+          "keep": "Every creature keeps its shadows"
+        }
+      },
       "contactSize": {
         "Name": "Contact shadow size",
         "Hint": "Shadow diameter relative to the token (1 = same width; above 1 it shows around the image, needed for an opaque round portrait)."

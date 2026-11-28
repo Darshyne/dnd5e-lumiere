@@ -7,6 +7,7 @@ import { CAST_DEFAULTS } from "./core/cast-shadow.mjs";
 import { CONTACT_DEFAULTS } from "./core/contact-shadow.mjs";
 import { DARKVISION_DEFAULTS } from "./core/darkvision.mjs";
 import { ETHEREAL_DEFAULTS } from "./core/ethereal.mjs";
+import { FALLEN_MODES } from "./core/shadowless.mjs";
 import { HOVER_DEFAULTS } from "./core/hover.mjs";
 import { JUMP_DEFAULTS } from "./core/jump.mjs";
 import { PERSPECTIVE_DEFAULTS } from "./core/perspective.mjs";
@@ -89,6 +90,22 @@ export function registerSettings(refresh) {
     type: Boolean,
     default: true,
     onChange: changed("sunShadows", refresh)
+  });
+  // Creatures lying on the ground cast no shadow: a table decision, so a world setting. "down" by default (dead,
+  // defeated, prone, unconscious); "defeated" keeps shadows under prone and unconscious creatures; "keep" changes nothing.
+  game.settings.register(MODULE_ID, "fallenShadows", {
+    name: "DND5E_LUMIERE.Settings.fallenShadows.Name",
+    hint: "DND5E_LUMIERE.Settings.fallenShadows.Hint",
+    scope: "world",
+    config: true,
+    type: String,
+    choices: {
+      [FALLEN_MODES.down]: "DND5E_LUMIERE.Settings.fallenShadows.Choices.down",
+      [FALLEN_MODES.defeated]: "DND5E_LUMIERE.Settings.fallenShadows.Choices.defeated",
+      [FALLEN_MODES.keep]: "DND5E_LUMIERE.Settings.fallenShadows.Choices.keep"
+    },
+    default: FALLEN_MODES.down,
+    onChange: changed("fallenShadows", refresh)
   });
   // Retourner les tokens selon leur déplacement (issue #4) : décision de monde, coupée par défaut (les tokens vus de dessus
   // n'en veulent pas) ; chaque token peut dire « toujours » ou « jamais » dans sa configuration.

@@ -7,7 +7,7 @@
 export const SETTINGS_TABS = Object.freeze([
   { id: "shadows", icon: "fa-solid fa-circle-half-stroke",
     keys: ["contactShadow", "contactSize", "contactOpacity", "lightShadows", "castIntensity", "lightHeight", "castMaxLength",
-      "castFlicker", "sunShadows", "sunAltitude"] },
+      "castFlicker", "sunShadows", "sunAltitude", "fallenShadows"] },
   { id: "movement", icon: "fa-solid fa-person-walking-arrow-right",
     keys: ["flipTokens", "hover", "hoverLift", "hoverAmplitude", "jump", "jumpHeight", "perspective", "elevationLift",
       "perspectiveMax", "fadeAlpha"] },
