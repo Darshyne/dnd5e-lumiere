@@ -1,5 +1,6 @@
 import { MODULE_ID, setting } from "../settings.mjs";
-import { AIM, groundFuel, lightLabel } from "./ground-lights.mjs";
+import { AIM, entersLowFuel, groundFuel, lightChat, lightLabel } from "./ground-lights.mjs";
+import { prepareLightAppearance, registerLightAppearance } from "./light-appearance.mjs";
 
 const FADE_MS = 260;
 const reserves = new WeakMap();
@@ -19,19 +20,28 @@ function fuelFraction({ left, full }={}) {
   return (Number.isFinite(left) && full > 0) ? Math.min(1, Math.max(0, left / full)) : null;
 }
 
-function refreshFuel() {
+function refreshFuel(delta=0) {
   if ( !canvas.ready ) return;
   const flicker = setting("lowFuelFlicker");
   const threshold = setting("lowFuelThreshold") / 100;
+  const announced = flicker && delta > 0 && game.users.activeGM?.isSelf ? new Set() : null;
   for ( const token of canvas.tokens.placeables ) {
     const ground = groundFuel(token);
-    const sources = ground ? [ground] : flicker ? litSources(token) : [];
+    const sources = ground ? (ground.off ? [] : [ground]) : flicker ? litSources(token) : [];
     const fractions = sources.map(fuelFraction).filter(value => value !== null);
     const low = flicker && fractions.some(value => value > 0 && value <= threshold);
     const state = ground?.left === 0 ? "out" : low ? "low" : "";
     if ( (reserves.get(token) ?? "") !== state ) {
       reserves.set(token, state);
       refreshSource(token);
+    }
+    if ( !ground && low && announced ) {
+      for ( const source of sources ) {
+        if ( !announced.has(source.uuid) && entersLowFuel(source, delta, threshold) ) {
+          announced.add(source.uuid);
+          void lightChat(token.document, "CarriedSputter", { sourceName: source.name });
+        }
+      }
     }
   }
 }
@@ -57,8 +67,15 @@ function beginAim() {
   return false;
 }
 
-function updateAim(event) {
-  if ( !aiming || event.buttons ) return;
+export function beginGroundAim(ground, commit) {
+  if ( !canvas.ready || !ground.object ) return;
+  cancelAim();
+  aiming = { token: ground.object, direction: null, commit };
+  ui.notifications.info(lightLabel("GroundAimHint"));
+}
+
+function updateAim(event, { confirm=false }={}) {
+  if ( !aiming || (!confirm && event.buttons) ) return;
   const { token } = aiming;
   const point = canvas.canvasCoordinatesFromClient({ x: event.clientX, y: event.clientY });
   const { x, y } = token.document.getLightOrigin();
@@ -92,6 +109,7 @@ function cancelAim() {
 
 function endAim() {
   if ( !aiming ) return false;
+  if ( aiming.commit ) return false;
   const { token, direction } = clearAim();
   if ( direction !== null && setting("aimLight") && token.controlled && canAim(token) ) {
     token.document.setFlag(MODULE_ID, AIM, direction)
@@ -181,12 +199,13 @@ function refreshTransitions() {
 
 export function refreshCarriedVisuals() {
   if ( !canvas.ready ) return;
-  if ( !setting("aimLight") ) cancelAim();
+  if ( !aiming?.commit && !setting("aimLight") ) cancelAim();
   refreshFuel();
   refreshTransitions();
 }
 
 export function registerCarriedVisuals() {
+  registerLightAppearance();
   const Token = CONFIG.Token.objectClass;
   const getLightSourceData = Token.prototype._getLightSourceData;
   Token.prototype._getLightSourceData = function (...args) {
@@ -198,7 +217,9 @@ export function registerCarriedVisuals() {
     if ( reserves.get(this) === "low" ) {
       data.animation = { ...data.animation, type: "torch", speed: 5, intensity: 7 };
     }
-    if ( groundFuel(this)?.left === 0 ) data.disabled = true;
+    const ground = groundFuel(this);
+    if ( ground?.off || ground?.left === 0 ) data.disabled = true;
+    prepareLightAppearance(this, data);
     return data;
   };
   game.keybindings.register(MODULE_ID, "aimLight", {
@@ -218,7 +239,17 @@ export function registerCarriedVisuals() {
   const syncFuel = foundry.utils.debounce(refreshFuel, 25);
   Hooks.on("lightingRefresh", () => { syncFuel(); refreshTransitions(); });
   Hooks.on("canvasReady", refreshCarriedVisuals);
-  Hooks.on("updateWorldTime", syncFuel);
+  Hooks.on("updateWorldTime", (_worldTime, delta) => refreshFuel(delta));
+  Hooks.on("dnd5e-combat.claimClick", event => {
+    if ( !aiming?.commit ) return;
+    updateAim(event, { confirm: true });
+    const { direction, commit } = aiming;
+    cancelAim();
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if ( direction !== null ) void commit(direction);
+    return false;
+  });
   Hooks.on("controlToken", (token, controlled) => { if ( !controlled && aiming?.token === token ) cancelAim(); });
   Hooks.on("updateToken", (doc, changes) => {
     if ( doc.object && foundry.utils.hasProperty(changes, `flags.${MODULE_ID}`) ) refreshSource(doc.object);

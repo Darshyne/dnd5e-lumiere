@@ -1,6 +1,19 @@
 {
   "DND5E_LUMIERE": {
     "CarriedLight": {
+      "Oil": "Oil",
+      "InvalidFuel": "Enter a name, a burn time of at least one minute and at least one fuel item.",
+      "InvalidAppearance": "Set a color and an intensity from 0 to 1 for each zone.",
+      "GroundAimHint": "Point the beam, then click to confirm. Press Esc to cancel.",
+      "GroundNoFuel": "This light is out of fuel. Pick it up to refill it.",
+      "Chat": {
+        "CarriedSputter": "{tokenName}’s {sourceName} flickers and starts to dim.",
+        "GroundSputter": "The {sourceName} on the ground flickers and starts to dim.",
+        "GroundExtinguished": "The {sourceName} on the ground goes out with {remainingMinutes} min of fuel left.",
+        "GroundExtinguishedUntimed": "The {sourceName} on the ground goes out.",
+        "GroundEmpty": "The {sourceName} on the ground goes out. It has run out of fuel.",
+        "GroundBurnedOut": "The {sourceName} on the ground burns out and falls to ash."
+      },
       "AimKey": "Aim light beam",
       "AimHint": "Hold the key, point with the mouse, then release to set the direction. Escape cancels.",
       "Drop": "Drop {item}",

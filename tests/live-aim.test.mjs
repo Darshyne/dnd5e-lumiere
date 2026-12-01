@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { registerCarriedVisuals } from "../module/scripts/canvas/carried-lights.mjs";
+import { beginGroundAim, registerCarriedVisuals } from "../module/scripts/canvas/carried-lights.mjs";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -32,6 +32,7 @@ describe("visée locale d'une lanterne", () => {
     vi.stubGlobal("canvas", { ready: true, tokens: { controlled: [token] }, perception: { update: vi.fn() },
       canvasCoordinatesFromClient: point => point });
     vi.stubGlobal("Hooks", { on: vi.fn() });
+    vi.stubGlobal("ui", { notifications: { info: vi.fn() } });
     vi.stubGlobal("foundry", { utils: { debounce: callback => callback } });
     vi.stubGlobal("window", { addEventListener: (name, callback) => { listeners[name] = callback; } });
     vi.stubGlobal("requestAnimationFrame", callback => { frame = callback; return 1; });
@@ -56,5 +57,15 @@ describe("visée locale d'une lanterne", () => {
     await Promise.resolve();
     expect(token.document.setFlag).toHaveBeenCalledExactlyOnceWith("dnd5e-lumiere", "lightDirection", 180);
     expect(token._getLightSourceData().rotation).toBe(180);
+
+    const commit = vi.fn();
+    beginGroundAim({ object: token }, commit);
+    listeners.pointermove({ clientX: 100, clientY: 0, buttons: 0 });
+    frame();
+    expect(token.source.rotation).toBe(270);
+    expect(commit).not.toHaveBeenCalled();
+    const [, confirm] = Hooks.on.mock.calls.find(([hook]) => hook === "dnd5e-combat.claimClick");
+    expect(confirm({ clientX: 100, clientY: 0, buttons: 1, stopImmediatePropagation() {}, preventDefault() {} })).toBe(false);
+    expect(commit).toHaveBeenCalledExactlyOnceWith(270);
   });
 });

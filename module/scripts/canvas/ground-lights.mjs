@@ -6,8 +6,12 @@ export const AIM = "lightDirection";
 const lightsApi = () => game.modules.get("dnd5e-combat")?.api?.lights;
 const transferApi = () => lightsApi()?.native;
 const groundLight = token => token?.getFlag(MODULE_ID, GROUND_LIGHT);
+export const groundAppearance = token => groundLight(token)?.profile.appearance;
 const groundLightsLocked = () => game.settings.get(MODULE_ID, "lockGroundLights");
-const expired = light => Number.isFinite(light?.expiresAt) && light.expiresAt <= game.time.worldTime;
+const expired = (light, worldTime=game.time.worldTime) => Number.isFinite(light?.expiresAt) && light.expiresAt <= worldTime;
+const remaining = (light, worldTime=game.time.worldTime) => light.off ? (light.left ?? null)
+  : Number.isFinite(light.expiresAt) ? Math.max(0, light.expiresAt - worldTime) : null;
+const groundFlag = `flags.${MODULE_ID}.${GROUND_LIGHT}`;
 let pending = Promise.resolve();
 let stopGroundDrag;
 
@@ -20,6 +24,35 @@ function serialize(task) {
 export function lightLabel(key, data) {
   const path = `DND5E_LUMIERE.CarriedLight.${key}`;
   return data ? game.i18n.format(path, data) : game.i18n.localize(path);
+}
+
+export async function lightChat(token, key, data) {
+  try {
+    const escape = value => foundry.utils.escapeHTML(String(value ?? ""));
+    const actor = token.actor;
+    const text = lightLabel(`Chat.${key}`, Object.fromEntries(Object.entries({ tokenName: token.name, ...data })
+      .map(([name, value]) => [name, escape(value)])));
+    const whisper = token.hidden || actor ? game.users.filter(user =>
+      user.isGM || (!token.hidden && actor?.testUserPermission(user, "OWNER"))).map(user => user.id) : null;
+    await ChatMessage.implementation.create({
+      speaker: { alias: token.name }, content: `<p>${text}</p>`, ...(whisper ? { whisper } : {})
+    });
+  } catch ( error ) { console.warn(`${MODULE_ID} | light chat`, error); }
+}
+
+export function entersLowFuel({ left, full }, delta, threshold) {
+  const low = full * threshold;
+  return delta > 0 && full > 0 && left > 0 && left <= low && left + delta > low;
+}
+
+async function burnOutGround(ground, light) {
+  if ( !light.profile.fuel ) await ground.delete();
+  else {
+    if ( light.off ) return;
+    await ground.update({ "light.bright": 0, "light.dim": 0,
+      [`${groundFlag}.off`]: true, [`${groundFlag}.left`]: 0, [`${groundFlag}.expiresAt`]: null });
+  }
+  await lightChat(ground, light.profile.fuel ? "GroundEmpty" : "GroundBurnedOut", { sourceName: ground.name });
 }
 
 /** Un objet au sol est un seul document, avec son image, sa source native et son échéance. */
@@ -57,7 +90,7 @@ async function pickUp(api, token, ground) {
   const light = groundLight(ground);
   if ( !light || !api.canReach(token, ground) ) return false;
   if ( expired(light) && !light.profile.fuel ) {
-    await ground.delete();
+    await burnOutGround(ground, light);
     return false;
   }
   const [item] = await token.actor.createEmbeddedDocuments("Item", [light.item]);
@@ -65,19 +98,22 @@ async function pickUp(api, token, ground) {
   const oldDirection = token.getFlag(MODULE_ID, AIM);
   let aimed = false;
   try {
-    const left = Number.isFinite(light.expiresAt) ? Math.max(0, light.expiresAt - game.time.worldTime) : null;
+    const left = remaining(light);
     if ( left === 0 && !light.profile.fuel ) {
       await item.delete();
-      await ground.delete();
+      await burnOutGround(ground, light);
       return false;
     }
-    const lit = await api.receive(item, token, { profile: light.profile, down: light.down, left });
+    const lit = await api.receive(item, token, { profile: light.profile, down: light.down, left,
+      ...(light.off ? { lit: false } : {}) });
     if ( lit && light.profile.angle < 360 ) {
       await token.setFlag(MODULE_ID, AIM, light.direction);
       aimed = true;
     }
     await ground.delete();
     if ( ground.parent.tokens.has(ground.id) ) throw new Error("Ground light was not removed");
+    if ( !lit && !light.off && left > 0 ) await lightChat(ground, "GroundExtinguished",
+      { sourceName: ground.name, remainingMinutes: Math.ceil(left / 60) });
     return true;
   } catch ( error ) {
     await item.delete();
@@ -87,6 +123,33 @@ async function pickUp(api, token, ground) {
     }
     throw error;
   }
+}
+
+async function controlGround(api, ground, light, action, direction) {
+  if ( expired(light) ) {
+    await burnOutGround(ground, light);
+    return light.profile.fuel && action === "groundOn" ? "noFuel" : false;
+  }
+  if ( action === "groundAim" ) {
+    if ( !(light.profile.angle > 0 && light.profile.angle < 360) || !Number.isInteger(direction)
+      || direction < 0 || direction >= 360 ) return false;
+    await ground.update({ rotation: direction, [`${groundFlag}.direction`]: direction });
+    return true;
+  }
+  const left = remaining(light);
+  if ( action === "groundOff" && !light.off ) {
+    await ground.update({ "light.bright": 0, "light.dim": 0,
+      [`${groundFlag}.off`]: true, [`${groundFlag}.left`]: left, [`${groundFlag}.expiresAt`]: null });
+    await lightChat(ground, Number.isFinite(left) ? "GroundExtinguished" : "GroundExtinguishedUntimed",
+      { sourceName: ground.name, remainingMinutes: Math.ceil(left / 60) });
+    return true;
+  }
+  if ( action !== "groundOn" || !light.off ) return false;
+  if ( left === 0 ) return "noFuel";
+  const { bright, dim } = api.config(light.profile, light.down, ground.parent);
+  await ground.update({ "light.bright": bright, "light.dim": dim, [`${groundFlag}.off`]: false,
+    [`${groundFlag}.expiresAt`]: Number.isFinite(left) ? game.time.worldTime + left : null });
+  return true;
 }
 
 function handleTransfer(payload, { user }={}) {
@@ -109,6 +172,13 @@ function handleTransfer(payload, { user }={}) {
     }
     if ( !setting("groundLights") ) return false;
     const token = scene.tokens.get(payload.token);
+    if ( ["groundOn", "groundOff", "groundAim"].includes(payload.action) ) {
+      const ground = scene.tokens.get(payload.ground);
+      const light = groundLight(ground);
+      if ( !light || (!user.isGM && (ground.hidden || token?.hidden
+        || !token?.actor?.testUserPermission(user, "OWNER") || !api.canReach(token, ground))) ) return false;
+      return controlGround(api, ground, light, payload.action, payload.direction);
+    }
     if ( !token?.actor?.testUserPermission(user, "OWNER") || (token.hidden && !user.isGM) ) return false;
     if ( payload.action === "drop" ) {
       const item = token.actor.items.get(payload.item);
@@ -178,6 +248,7 @@ async function request(action, token, data) {
   const payload = { action, scene: token.parent.id, token: token.id, ...data };
   try {
     const ok = gm.isSelf ? await handleTransfer(payload, { user: game.user }) : await gm.query(QUERY, payload);
+    if ( ok === "noFuel" ) return ui.notifications.warn(lightLabel("GroundNoFuel"));
     if ( ok ) return;
   } catch ( error ) {
     console.warn(`${MODULE_ID} | light transfer`, error);
@@ -185,10 +256,22 @@ async function request(action, token, data) {
   ui.notifications.warn(lightLabel("TransferFailed"));
 }
 
-export function groundActions(token, target) {
+export function groundActions(token, target, aim) {
   const api = transferApi();
   const actions = [];
-  if ( !api || !setting("groundLights") || !token?.actor?.isOwner ) return actions;
+  if ( !api || !setting("groundLights") ) return actions;
+  const ground = groundLight(target);
+  const ownsCarrier = token?.actor?.isOwner;
+  if ( ground && (game.user.isGM || (ownsCarrier && !target.hidden && target.object?.isVisible && api.canReach(token, target))) ) {
+    const carrier = token ?? target;
+    const action = ground.off || expired(ground) ? "groundOn" : "groundOff";
+    actions.push({ action, name: target.name, run: () => request(action, carrier, { ground: target.id }) });
+    if ( aim && ground.profile.angle > 0 && ground.profile.angle < 360 ) {
+      actions.push({ action: "groundAim", name: target.name, run: () => aim(target,
+        direction => request("groundAim", carrier, { ground: target.id, direction })) });
+    }
+  }
+  if ( !ownsCarrier ) return actions;
   if ( token === target ) {
     for ( const item of token.actor.items ) {
       if ( lightsApi().provider(item) !== MODULE_ID || !api.snapshot(item) ) continue;
@@ -208,17 +291,21 @@ export function groundActions(token, target) {
   return actions;
 }
 
-function reapGroundLights() {
+function reapGroundLights(worldTime=game.time.worldTime, delta=0) {
   // La suppression s'effectue aussi dans les scènes que le MJ ne regarde pas.
   if ( !game.users.activeGM?.isSelf ) return;
-  serialize(async () => {
+  return serialize(async () => {
     if ( !game.users.activeGM?.isSelf ) return;
+    const flicker = delta > 0 && setting("lowFuelFlicker");
+    const threshold = flicker ? setting("lowFuelThreshold") / 100 : 0;
     for ( const scene of game.scenes ) {
       for ( const token of scene.tokens ) {
         const light = groundLight(token);
-        if ( !expired(light) ) continue;
-        if ( !light.profile.fuel ) await token.delete();
-        else if ( token.light.bright || token.light.dim ) await token.update({ "light.bright": 0, "light.dim": 0 });
+        if ( !light || light.off ) continue;
+        if ( expired(light, worldTime) ) await burnOutGround(token, light);
+        else if ( flicker && entersLowFuel({ left: remaining(light, worldTime), full: light.full }, delta, threshold) ) {
+          await lightChat(token, "GroundSputter", { sourceName: token.name });
+        }
       }
     }
   }).catch(error => console.warn(`${MODULE_ID} | ground light expiry`, error));
@@ -227,8 +314,7 @@ function reapGroundLights() {
 export function groundFuel(token) {
   const state = groundLight(token.document);
   if ( !state ) return null;
-  const left = Number.isFinite(state.expiresAt) ? Math.max(0, state.expiresAt - game.time.worldTime) : null;
-  return { left, full: state.full };
+  return { left: remaining(state), full: state.full, off: !!state.off };
 }
 
 export function registerGroundLights() {
@@ -251,7 +337,7 @@ export function registerGroundLights() {
   Hooks.on("dnd5e-combat.claimClick", beginGroundDrag);
   Hooks.on("canvasTearDown", () => stopGroundDrag?.());
   Hooks.on("updateWorldTime", reapGroundLights);
-  Hooks.on("userConnected", reapGroundLights);
+  Hooks.on("userConnected", () => reapGroundLights());
   Hooks.once("ready", syncGroundLocks);
-  Hooks.once("ready", reapGroundLights);
+  Hooks.once("ready", () => reapGroundLights());
 }

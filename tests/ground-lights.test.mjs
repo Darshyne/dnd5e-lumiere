@@ -1,15 +1,20 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { AIM, GROUND_LIGHT, registerGroundLights } from "../module/scripts/canvas/ground-lights.mjs";
+import { AIM, entersLowFuel, GROUND_LIGHT, groundFuel, registerGroundLights } from "../module/scripts/canvas/ground-lights.mjs";
 import { MODULE_ID } from "../module/scripts/settings.mjs";
 
 function fixture() {
-  const api = { canReach: vi.fn(() => true), receive: vi.fn(async () => true) };
+  const api = { canReach: vi.fn(() => true), receive: vi.fn(async () => true), config: () => ({ bright: 18, dim: 36 }) };
   const light = {
     item: { name: "Lanterne sourde", system: { quantity: 1 } },
-    profile: { angle: 53, fuel: "oil" }, down: false, direction: 270, expiresAt: 200
+    profile: { angle: 53, fuel: "oil" }, down: false, direction: 270, expiresAt: 200, full: 100
   };
   const scene = { id: "scene", tokens: new Map() };
-  const ground = { id: "lamp", parent: scene, getFlag: (_module, key) => key === GROUND_LIGHT ? light : undefined,
+  const ground = { id: "lamp", name: "Lanterne sourde", parent: scene, getFlag: (_module, key) => key === GROUND_LIGHT ? light : undefined,
+    update: vi.fn(async patch => {
+      for ( const [key, value] of Object.entries(patch) ) {
+        if ( key.startsWith(`flags.${MODULE_ID}.${GROUND_LIGHT}.`) ) light[key.split(".").at(-1)] = value;
+      }
+    }),
     delete: vi.fn(async () => scene.tokens.delete("lamp")) };
   const makeCarrier = id => ({
     id, parent: scene, getFlag: () => undefined, setFlag: vi.fn(), unsetFlag: vi.fn(),
@@ -24,10 +29,14 @@ function fixture() {
   vi.stubGlobal("game", {
     users: { activeGM: { isSelf: true } }, scenes: new Map([[scene.id, scene]]),
     modules: new Map([["dnd5e-combat", { api: { lights: { native: api } } }]]),
-    settings: { get: (_module, key) => key !== "lockGroundLights" }, time: { worldTime: 125 }
+    settings: { get: (_module, key) => ({ lockGroundLights: false, lowFuelThreshold: 10 })[key] ?? true },
+    i18n: { format: (key, data) => `${key} ${data.sourceName} ${data.remainingMinutes ?? ""}` },
+    time: { worldTime: 125 }
   });
   vi.stubGlobal("CONFIG", { queries: {} });
   vi.stubGlobal("Hooks", { on: vi.fn(), once: vi.fn() });
+  vi.stubGlobal("foundry", { utils: { escapeHTML: value => value } });
+  vi.stubGlobal("ChatMessage", { implementation: { create: vi.fn(async () => {}) } });
   registerGroundLights();
   const pickUp = (token, user=token) => CONFIG.queries[`${MODULE_ID}.transferLight`](
     { action: "pickUp", scene: scene.id, token: token.id, ground: ground.id },
@@ -77,6 +86,9 @@ describe("ramassage d'une lumière au sol", () => {
     expect(await torch.pickUp(torch.first)).toBe(false);
     expect(torch.ground.delete).toHaveBeenCalledOnce();
     expect(torch.first.actor.createEmbeddedDocuments).not.toHaveBeenCalled();
+    expect(ChatMessage.implementation.create).toHaveBeenCalledWith(expect.objectContaining({
+      content: expect.stringContaining("Chat.GroundBurnedOut")
+    }));
   });
 });
 
@@ -145,4 +157,55 @@ it("envoie la destination à la fin du glisser d’un joueur en conservant le po
     action: "move", scene: ground.parent.id, token: ground.id, ground: ground.id, x: 200, y: 310
   });
   expect(outline.destroy).toHaveBeenCalledOnce();
+});
+
+it("éteint, oriente et rallume une lanterne au sol sans dépenser la réserve en pause", async () => {
+  const { api, ground, first, light, pickUp } = fixture();
+  const control = (action, data={}, user={ id: first.id, active: true }) =>
+    CONFIG.queries[`${MODULE_ID}.transferLight`](
+      { action, scene: ground.parent.id, token: first.id, ground: ground.id, ...data }, { user });
+  api.canReach.mockReturnValueOnce(false);
+  expect(await control("groundOff")).toBe(false);
+  expect(await control("groundOff")).toBe(true);
+  expect(groundFuel({ document: ground })).toEqual({ left: 75, full: 100, off: true });
+  expect(ChatMessage.implementation.create).toHaveBeenCalledWith(expect.objectContaining({
+    content: expect.stringContaining("Chat.GroundExtinguished")
+  }));
+  game.time.worldTime = 500;
+  expect(await control("groundAim", { direction: 56 })).toBe(true);
+  expect(light.direction).toBe(56);
+  expect(await control("groundAim", { direction: -1 })).toBe(false);
+  api.canReach.mockReturnValue(false);
+  expect(await control("groundAim", { token: null, direction: 95 }, { active: true, isGM: true })).toBe(true);
+  expect(light.direction).toBe(95);
+  api.canReach.mockReturnValue(true);
+  expect(await control("groundOn")).toBe(true);
+  expect(light.expiresAt).toBe(575);
+  expect(await control("groundOff")).toBe(true);
+  api.receive.mockResolvedValueOnce(false);
+  expect(await pickUp(first)).toBe(true);
+  expect(api.receive).toHaveBeenLastCalledWith(expect.anything(), first,
+    { profile: light.profile, down: false, left: 75, lit: false });
+});
+
+it("annonce les seuils et distingue les cendres d’une lanterne vide", async () => {
+  const { ground, light } = fixture();
+  const scene = ground.parent;
+  scene.tokens[Symbol.iterator] = scene.tokens.values;
+  game.scenes = [scene];
+  const [, updateClock] = Hooks.on.mock.calls.find(([hook]) => hook === "updateWorldTime");
+  expect(entersLowFuel({ left: 9, full: 100 }, 2, 0.1)).toBe(true);
+  expect(entersLowFuel({ left: 8, full: 100 }, 1, 0.1)).toBe(false);
+  game.time.worldTime = 191;
+  await updateClock(191, 6);
+  game.time.worldTime = 192;
+  await updateClock(192, 1);
+  game.time.worldTime = 200;
+  await updateClock(200, 8);
+  await updateClock(201, 1);
+  expect(light.off).toBe(true);
+  expect(ChatMessage.implementation.create.mock.calls.map(([message]) => message.content)).toEqual([
+    expect.stringContaining("Chat.GroundSputter"), expect.stringContaining("Chat.GroundEmpty")
+  ]);
+  expect(ground.delete).not.toHaveBeenCalled();
 });

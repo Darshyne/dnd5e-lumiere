@@ -1,6 +1,19 @@
 {
   "DND5E_LUMIERE": {
     "CarriedLight": {
+      "Oil": "Huile",
+      "InvalidFuel": "Indique un nom, une durée d’au moins une minute et au moins un objet combustible.",
+      "InvalidAppearance": "Indique une couleur et une intensité de 0 à 1 pour chaque zone.",
+      "GroundAimHint": "Oriente le faisceau, puis clique pour valider. Échap annule.",
+      "GroundNoFuel": "Cette source est vide. Ramasse-la pour la recharger.",
+      "Chat": {
+        "CarriedSputter": "La source de {tokenName} ({sourceName}) vacille et commence à faiblir.",
+        "GroundSputter": "La source au sol ({sourceName}) vacille et commence à faiblir.",
+        "GroundExtinguished": "La source au sol ({sourceName}) s’éteint. Il lui reste {remainingMinutes} min de combustible.",
+        "GroundExtinguishedUntimed": "La source au sol ({sourceName}) s’éteint.",
+        "GroundEmpty": "La source au sol ({sourceName}) s’éteint faute de combustible.",
+        "GroundBurnedOut": "La source au sol ({sourceName}) se consume et tombe en cendres."
+      },
       "AimKey": "Viser le faisceau",
       "AimHint": "Maintenez la touche, pointez avec la souris, puis relâchez pour fixer la direction. Échap annule.",
       "Drop": "Déposer {item}",
