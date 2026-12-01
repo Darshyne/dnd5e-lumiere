@@ -22,13 +22,22 @@ Part of **Darshyne's Automation Suite (DAS)**. Token visual effects for **Foundr
 - **carried sounds**: an ambient sound carried by a creature or an area, with an idle sound and a combat sound.
 - **facing**: side-view tokens flip left or right according to their movement.
 
-**Purely visual and local**: nothing is ever written to a token or actor during play, each client computes its own
-rendering (the only writes are the GM's settings, such as a token's carried sound).
-There are no vision or light rules here: those belong to the
+Each client computes its own shadows, facing and other visual effects. The optional carried-light controls also
+save changes during play, such as a beam's direction or a light dropped onto the scene.
+Vision and light rules belong to the
 [`dnd5e-combat`](https://github.com/Darshyne/dnd5e-combat) engine (DAS · Core), which is **required** (0.241.0 or
 later): its settings window holds this module's settings, sorted by category, and "is it daylight" is read from its API.
 Incompatible with Token Elevation Shadows,
 Sprite Shadows and Flying Tokens; compatible with Token Magic FX.
+
+## Carried lights
+
+Open **DAS Settings → Lights** to configure beam aiming, the fuel gauge (on by default), low-fuel flicker, light
+fades, and dropping or picking up lit sources. With aiming enabled, hold **Left Alt** and move the mouse to preview
+the beam, then release to save the direction. **Escape** cancels aiming. Drop and pickup require an active GM.
+Any player can drag a visible dropped light on the scene while an active GM is connected.
+Turn on **Lock dropped lights** to keep them in place. This setting is off by default.
+See the [carried lights guide (French)](https://github.com/Darshyne/dnd5e-combat/blob/main/docs/eclairage.md).
 
 ## Carried sounds
 

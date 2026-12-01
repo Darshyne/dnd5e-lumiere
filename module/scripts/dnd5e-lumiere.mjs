@@ -1,8 +1,8 @@
 /**
  * Ombres et ambiance (dnd5e-lumiere, ex « Vision et lumière ») — point d'entrée.
  *
- * Tout ce que fait ce module est visuel et local au client : rien n'est jamais écrit dans un
- * document. Voir SPEC.md à la racine du dépôt.
+ * Les réglages visuels s'appliquent localement. Les directions de faisceau et les lumières
+ * déposées sont enregistrées dans la scène.
  *
  * Les hooks sont posés ici, une fois, dans un ordre fixe : hauteur du visuel (élévation + vol), puis
  * ombre de contact (qui traduit cette hauteur), ombres portées par les lumières, puis perspective
@@ -28,6 +28,9 @@ import { registerSoundBehavior } from "./canvas/sound-behavior.mjs";
 import { registerSoundConfig } from "./ui/sound-config.mjs";
 import { registerSettingsWindow } from "./ui/settings-window.mjs";
 import { registerTransitionSettings, transitionsApi } from "./transitions/index.mjs";
+import { refreshCarriedVisuals, registerCarriedVisuals } from "./canvas/carried-lights.mjs";
+import { registerGroundLights } from "./canvas/ground-lights.mjs";
+import { carriedLightsApi, registerLightProfiles } from "./light-profiles.mjs";
 
 function syncToken(token, flags) {
   trackFacing(token, flags);
@@ -44,6 +47,7 @@ function refreshAll() {
   refreshDarkvisionBlur();
   refreshEtherealView();
   syncAllSoundsSoon();
+  refreshCarriedVisuals();
 }
 
 // Sélectionner plusieurs tokens déclenche un controlToken par token : un seul recalcul suffit.
@@ -58,6 +62,9 @@ const refreshSunSoon = foundry.utils.debounce(refreshSun, 100);
 
 Hooks.once("init", () => {
   registerSettings(refreshAll);
+  registerLightProfiles();
+  registerCarriedVisuals();
+  registerGroundLights();
   registerLightConfig();
   registerSceneConfig();
   registerDarkvisionBlur();
@@ -71,7 +78,7 @@ Hooks.once("init", () => {
   registerFallen(token => syncToken(token));
   registerTransitionSettings();
   registerSettingsWindow();
-  game.modules.get(MODULE_ID).api = { transitions: transitionsApi };
+  game.modules.get(MODULE_ID).api = { transitions: transitionsApi, lights: carriedLightsApi };
 
   Hooks.on("drawToken", token => syncToken(token));
   Hooks.on("refreshToken", (token, flags) => {

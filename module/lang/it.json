@@ -1,6 +1,42 @@
 {
   "DND5E_LUMIERE": {
+    "CarriedLight": {
+      "AimKey": "Orienta il fascio",
+      "AimHint": "Tieni premuto il tasto, punta con il mouse e rilascialo. Esc annulla.",
+      "Drop": "Posa {item}",
+      "PickUp": "Raccogli {item}",
+      "NoGM": "Serve un GM attivo per trasferire la luce.",
+      "TransferFailed": "Impossibile trasferire la luce."
+    },
     "Settings": {
+      "aimLight": {
+        "Name": "Orienta il fascio",
+        "Hint": "Tieni premuta la scorciatoia per orientare una luce conica trasportata."
+      },
+      "fuelGauge": {
+        "Name": "Indicatore del combustibile",
+        "Hint": "Mostra il combustibile residuo delle tue luci e di quelle visibili a terra."
+      },
+      "lowFuelFlicker": {
+        "Name": "Tremolio a fine riserva",
+        "Hint": "Aumenta il tremolio quando il combustibile è quasi esaurito."
+      },
+      "lowFuelThreshold": {
+        "Name": "Soglia di riserva (%)",
+        "Hint": "Percentuale di combustibile residuo che intensifica il tremolio."
+      },
+      "lightFades": {
+        "Name": "Transizioni delle luci",
+        "Hint": "Attenua il cambiamento visivo di accensione e spegnimento."
+      },
+      "groundLights": {
+        "Name": "Posa e raccogli",
+        "Hint": "Consente di trasferire una luce accesa tra il portatore e la scena."
+      },
+      "lockGroundLights": {
+        "Name": "Blocca le luci a terra",
+        "Hint": "Blocca le fonti di luce depositate. Per impostazione predefinita, chiunque può trascinare una fonte visibile quando un GM è connesso."
+      },
       "contactShadow": {
         "Name": "Ombra di contatto",
         "Hint": "Un'ombra morbida sotto ogni token."
@@ -236,6 +272,7 @@
     },
     "SettingsWindow": {
       "Tab": {
+        "lights": "Luci",
         "shadows": "Ombre",
         "movement": "Movimento e altezza",
         "vision": "Visione",

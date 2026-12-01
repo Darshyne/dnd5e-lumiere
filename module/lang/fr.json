@@ -1,6 +1,42 @@
 {
   "DND5E_LUMIERE": {
+    "CarriedLight": {
+      "AimKey": "Viser le faisceau",
+      "AimHint": "Maintenez la touche, pointez avec la souris, puis relâchez pour fixer la direction. Échap annule.",
+      "Drop": "Déposer {item}",
+      "PickUp": "Ramasser {item}",
+      "NoGM": "Un MJ actif est nécessaire pour transférer la source.",
+      "TransferFailed": "Le transfert de la source a échoué."
+    },
     "Settings": {
+      "aimLight": {
+        "Name": "Viser le faisceau",
+        "Hint": "Maintenez le raccourci de visée pour orienter une lumière conique portée."
+      },
+      "fuelGauge": {
+        "Name": "Jauge de combustible",
+        "Hint": "Affiche la réserve de vos lumières et des sources visibles au sol."
+      },
+      "lowFuelFlicker": {
+        "Name": "Vacillement en fin de réserve",
+        "Hint": "Accentue le vacillement des sources dont le combustible est presque épuisé."
+      },
+      "lowFuelThreshold": {
+        "Name": "Seuil de réserve (%)",
+        "Hint": "Pourcentage de combustible restant à partir duquel le vacillement s’accentue."
+      },
+      "lightFades": {
+        "Name": "Transitions lumineuses",
+        "Hint": "Adoucit l’allumage et l’extinction à l’écran."
+      },
+      "groundLights": {
+        "Name": "Déposer et ramasser",
+        "Hint": "Permet de transférer une source allumée entre le porteur et la scène."
+      },
+      "lockGroundLights": {
+        "Name": "Verrouiller les lumières au sol",
+        "Hint": "Immobilise les sources déposées. Par défaut, tous les joueurs peuvent déplacer une source visible par glisser-déposer lorsqu’un MJ est connecté."
+      },
       "contactShadow": {
         "Name": "Ombre de contact",
         "Hint": "Une ombre douce sous chaque token."
@@ -236,6 +272,7 @@
     },
     "SettingsWindow": {
       "Tab": {
+        "lights": "Lumières",
         "shadows": "Ombres",
         "movement": "Mouvement et hauteur",
         "vision": "Vision",

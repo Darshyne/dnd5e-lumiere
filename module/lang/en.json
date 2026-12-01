@@ -1,6 +1,42 @@
 {
   "DND5E_LUMIERE": {
+    "CarriedLight": {
+      "AimKey": "Aim light beam",
+      "AimHint": "Hold the key, point with the mouse, then release to set the direction. Escape cancels.",
+      "Drop": "Drop {item}",
+      "PickUp": "Pick up {item}",
+      "NoGM": "An active GM is required to transfer the light.",
+      "TransferFailed": "The light could not be transferred."
+    },
     "Settings": {
+      "aimLight": {
+        "Name": "Aim the beam",
+        "Hint": "Hold the aiming shortcut to steer a carried cone of light."
+      },
+      "fuelGauge": {
+        "Name": "Fuel gauge",
+        "Hint": "Show the fuel left in your lights and in visible lights on the ground."
+      },
+      "lowFuelFlicker": {
+        "Name": "Low-fuel flicker",
+        "Hint": "Increase flicker when a light is nearly out of fuel."
+      },
+      "lowFuelThreshold": {
+        "Name": "Low-fuel threshold (%)",
+        "Hint": "Remaining fuel percentage that triggers stronger flicker."
+      },
+      "lightFades": {
+        "Name": "Light transitions",
+        "Hint": "Soften the visual change as lights turn on and off."
+      },
+      "groundLights": {
+        "Name": "Drop and pick up",
+        "Hint": "Allow lit sources to be transferred between a carrier and the scene."
+      },
+      "lockGroundLights": {
+        "Name": "Lock dropped lights",
+        "Hint": "Locks dropped lights in place. By default, anyone can drag a visible dropped light when a GM is connected."
+      },
       "contactShadow": {
         "Name": "Contact shadow",
         "Hint": "A soft shadow under every token."
@@ -236,6 +272,7 @@
     },
     "SettingsWindow": {
       "Tab": {
+        "lights": "Lights",
         "shadows": "Shadows",
         "movement": "Movement and height",
         "vision": "Vision",
