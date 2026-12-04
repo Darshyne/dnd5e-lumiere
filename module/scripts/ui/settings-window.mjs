@@ -14,6 +14,7 @@ const TAB_LABELS = Object.freeze({
   movement: "DND5E_LUMIERE.SettingsWindow.Tab.movement",
   vision: "DND5E_LUMIERE.SettingsWindow.Tab.vision",
   sounds: "DND5E_LUMIERE.SettingsWindow.Tab.sounds",
+  lights: "DND5E_LUMIERE.SettingsWindow.Tab.lights",
   transitions: "DND5E_LUMIERE.SettingsWindow.Tab.transitions"
 });
 
@@ -30,11 +31,12 @@ export function registerSettingsWindow() {
   Hooks.once("setup", () => {
     const register = game.modules.get("dnd5e-combat")?.api?.settings?.registerWindow;
     if ( typeof register !== "function" ) return;
+    const lightTools = game.modules.get("darsh-dnd-ui")?.api?.lightSettingsTools?.() ?? [];
     try {
       register({
         namespace: MODULE_ID,
         tabs: SETTINGS_TABS.map(t => ({ ...t, label: TAB_LABELS[t.id],
-          tools: (t.tools ?? []).map(tool => ({ ...tool, ...TOOLS[tool.id] })) }))
+          tools: t.id === "lights" ? lightTools : (t.tools ?? []).map(tool => ({ ...tool, ...TOOLS[tool.id] })) }))
       });
     } catch ( err ) {
       // Déclaration refusée : la liste de Foundry reste, rien n'est perdu.

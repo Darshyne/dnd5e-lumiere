@@ -1,6 +1,42 @@
 {
   "DND5E_LUMIERE": {
+    "CarriedLight": {
+      "AimKey": "Mirar feixe de luz",
+      "AimHint": "Segure a tecla, aponte com o mouse e solte para fixar a direção. Esc cancela.",
+      "Drop": "Largar {item}",
+      "PickUp": "Pegar {item}",
+      "NoGM": "É preciso um mestre ativo para transferir a luz.",
+      "TransferFailed": "Não foi possível transferir a luz."
+    },
     "Settings": {
+      "aimLight": {
+        "Name": "Mira do feixe",
+        "Hint": "Segure o atalho para orientar uma luz cônica carregada."
+      },
+      "fuelGauge": {
+        "Name": "Medidor de combustível",
+        "Hint": "Mostra a reserva das suas luzes e das fontes visíveis no chão."
+      },
+      "lowFuelFlicker": {
+        "Name": "Oscilação no fim da reserva",
+        "Hint": "Intensifica a oscilação quando o combustível está acabando."
+      },
+      "lowFuelThreshold": {
+        "Name": "Limite de reserva (%)",
+        "Hint": "Percentual de combustível restante que intensifica a oscilação."
+      },
+      "lightFades": {
+        "Name": "Transições de luz",
+        "Hint": "Suaviza a mudança visual ao acender ou apagar as luzes."
+      },
+      "groundLights": {
+        "Name": "Largar e pegar",
+        "Hint": "Permite transferir uma fonte acesa entre o portador e a cena."
+      },
+      "lockGroundLights": {
+        "Name": "Travar luzes no chão",
+        "Hint": "Trava as fontes de luz deixadas no chão. Por padrão, qualquer jogador pode arrastar uma fonte visível quando houver um mestre conectado."
+      },
       "contactShadow": {
         "Name": "Sombra de contato",
         "Hint": "Uma sombra suave sob cada token."
@@ -236,6 +272,7 @@
     },
     "SettingsWindow": {
       "Tab": {
+        "lights": "Luzes",
         "shadows": "Sombras",
         "movement": "Movimento e altura",
         "vision": "Visão",

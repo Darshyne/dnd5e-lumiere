@@ -15,6 +15,8 @@ export const SETTINGS_TABS = Object.freeze([
     keys: ["darkvisionBlur", "darkvisionBlurStrength", "etherealView", "etherealBlur", "etherealMist", "etherealHalo",
       "etherealHaloColor"] },
   { id: "sounds", icon: "fa-solid fa-volume-high", keys: ["carriedSounds"] },
+  { id: "lights", icon: "fa-solid fa-fire",
+    keys: ["aimLight", "fuelGauge", "lowFuelFlicker", "lowFuelThreshold", "lightFades", "groundLights", "lockGroundLights"] },
   { id: "transitions", icon: "fa-solid fa-film", keys: ["levelTransition", "levelTransitionDuration"],
     tools: [{ id: "transitions", icon: "fa-solid fa-film" }] }
 ]);

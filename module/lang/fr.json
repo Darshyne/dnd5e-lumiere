@@ -1,6 +1,55 @@
 {
   "DND5E_LUMIERE": {
+    "CarriedLight": {
+      "Oil": "Huile",
+      "InvalidFuel": "Indique un nom, une durée d’au moins une minute et au moins un objet combustible.",
+      "InvalidAppearance": "Indique une couleur et une intensité de 0 à 1 pour chaque zone.",
+      "GroundAimHint": "Oriente le faisceau, puis clique pour valider. Échap annule.",
+      "GroundNoFuel": "Cette source est vide. Ramasse-la pour la recharger.",
+      "Chat": {
+        "CarriedSputter": "La source de {tokenName} ({sourceName}) vacille et commence à faiblir.",
+        "GroundSputter": "La source au sol ({sourceName}) vacille et commence à faiblir.",
+        "GroundExtinguished": "La source au sol ({sourceName}) s’éteint. Il lui reste {remainingMinutes} min de combustible.",
+        "GroundExtinguishedUntimed": "La source au sol ({sourceName}) s’éteint.",
+        "GroundEmpty": "La source au sol ({sourceName}) s’éteint faute de combustible.",
+        "GroundBurnedOut": "La source au sol ({sourceName}) se consume et tombe en cendres."
+      },
+      "AimKey": "Viser le faisceau",
+      "AimHint": "Maintenez la touche, pointez avec la souris, puis relâchez pour fixer la direction. Échap annule.",
+      "Drop": "Déposer {item}",
+      "PickUp": "Ramasser {item}",
+      "NoGM": "Un MJ actif est nécessaire pour transférer la source.",
+      "TransferFailed": "Le transfert de la source a échoué."
+    },
     "Settings": {
+      "aimLight": {
+        "Name": "Viser le faisceau",
+        "Hint": "Maintenez le raccourci de visée pour orienter une lumière conique portée."
+      },
+      "fuelGauge": {
+        "Name": "Jauge de combustible",
+        "Hint": "Affiche la réserve de vos lumières et des sources visibles au sol."
+      },
+      "lowFuelFlicker": {
+        "Name": "Vacillement en fin de réserve",
+        "Hint": "Accentue le vacillement des sources dont le combustible est presque épuisé."
+      },
+      "lowFuelThreshold": {
+        "Name": "Seuil de réserve (%)",
+        "Hint": "Pourcentage de combustible restant à partir duquel le vacillement s’accentue."
+      },
+      "lightFades": {
+        "Name": "Transitions lumineuses",
+        "Hint": "Adoucit l’allumage et l’extinction à l’écran."
+      },
+      "groundLights": {
+        "Name": "Déposer et ramasser",
+        "Hint": "Permet de transférer une source allumée entre le porteur et la scène."
+      },
+      "lockGroundLights": {
+        "Name": "Verrouiller les lumières au sol",
+        "Hint": "Immobilise les sources déposées. Par défaut, tous les joueurs peuvent déplacer une source visible par glisser-déposer lorsqu’un MJ est connecté."
+      },
       "contactShadow": {
         "Name": "Ombre de contact",
         "Hint": "Une ombre douce sous chaque token."
@@ -236,6 +285,7 @@
     },
     "SettingsWindow": {
       "Tab": {
+        "lights": "Lumières",
         "shadows": "Ombres",
         "movement": "Mouvement et hauteur",
         "vision": "Vision",

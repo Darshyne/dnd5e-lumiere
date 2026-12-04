@@ -39,13 +39,13 @@ function changed(key, refresh) {
 
 /** @param {() => void} refresh  Appelé quand un réglage visuel change. */
 export function registerSettings(refresh) {
-  const toggle = (key, { implemented }) => game.settings.register(MODULE_ID, key, {
+  const toggle = (key, { implemented, scope="client", defaultValue=true }) => game.settings.register(MODULE_ID, key, {
     name: `DND5E_LUMIERE.Settings.${key}.Name`,
     hint: `DND5E_LUMIERE.Settings.${key}.Hint`,
-    scope: "client",
+    scope,
     config: true,
     type: Boolean,
-    default: true,
+    default: defaultValue,
     // Tant qu'un effet n'est pas écrit, rien à rafraîchir : un rechargement suffira.
     requiresReload: !implemented,
     onChange: changed(key, implemented ? refresh : undefined)
@@ -58,6 +58,13 @@ export function registerSettings(refresh) {
   toggle("darkvisionBlur", { implemented: true });
   toggle("etherealView", { implemented: true });
   toggle("carriedSounds", { implemented: true });
+  toggle("fuelGauge", { implemented: true, scope: "user" });
+  const lightWorld = { implemented: true, scope: "world", defaultValue: false };
+  toggle("aimLight", lightWorld);
+  toggle("lowFuelFlicker", lightWorld);
+  toggle("lightFades", lightWorld);
+  toggle("groundLights", lightWorld);
+  toggle("lockGroundLights", lightWorld);
 
   const range = (key, def, min, max, step) => game.settings.register(MODULE_ID, key, {
     name: `DND5E_LUMIERE.Settings.${key}.Name`,
@@ -80,6 +87,7 @@ export function registerSettings(refresh) {
   range("lightHeight", CAST_DEFAULTS.lightHeight, 1, 30, 1);
   range("castMaxLength", CAST_DEFAULTS.maxLength, 0.5, 6, 0.5);
   range("castFlicker", CAST_DEFAULTS.flicker, 0, 2, 0.1);
+  range("lowFuelThreshold", 10, 1, 100, 1);
 
   // Le soleil : décision de monde (une table en extérieur, une autre toujours sous terre), coupable par scène.
   game.settings.register(MODULE_ID, "sunShadows", {
