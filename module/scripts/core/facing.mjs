@@ -11,8 +11,6 @@ export const FACING_DEFAULTS = Object.freeze({
   turnMs: 150       // durée du demi-tour animé, en ms
 });
 
-export const FACING_MODES = Object.freeze(["setting", "always", "never"]);
-
 /**
  * Le token se retourne-t-il selon son déplacement ?
  * @param {{mode?: string}|undefined} flag   Réglage du token (`flags.dnd5e-lumiere.facing`).

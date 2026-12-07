@@ -39,25 +39,23 @@ function changed(key, refresh) {
 
 /** @param {() => void} refresh  Appelé quand un réglage visuel change. */
 export function registerSettings(refresh) {
-  const toggle = (key, { implemented }) => game.settings.register(MODULE_ID, key, {
+  const toggle = key => game.settings.register(MODULE_ID, key, {
     name: `DND5E_LUMIERE.Settings.${key}.Name`,
     hint: `DND5E_LUMIERE.Settings.${key}.Hint`,
     scope: "client",
     config: true,
     type: Boolean,
     default: true,
-    // Tant qu'un effet n'est pas écrit, rien à rafraîchir : un rechargement suffira.
-    requiresReload: !implemented,
-    onChange: changed(key, implemented ? refresh : undefined)
+    onChange: changed(key, refresh)
   });
-  toggle("contactShadow", { implemented: true });
-  toggle("hover", { implemented: true });
-  toggle("jump", { implemented: true });
-  toggle("perspective", { implemented: true });
-  toggle("lightShadows", { implemented: true });
-  toggle("darkvisionBlur", { implemented: true });
-  toggle("etherealView", { implemented: true });
-  toggle("carriedSounds", { implemented: true });
+  toggle("contactShadow");
+  toggle("hover");
+  toggle("jump");
+  toggle("perspective");
+  toggle("lightShadows");
+  toggle("darkvisionBlur");
+  toggle("etherealView");
+  toggle("carriedSounds");
 
   const range = (key, def, min, max, step) => game.settings.register(MODULE_ID, key, {
     name: `DND5E_LUMIERE.Settings.${key}.Name`,
