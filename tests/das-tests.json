@@ -11,7 +11,8 @@
     "minKeys": 110
   },
   "layers": {
-    "imports": { "core": [".", "canvas", "transitions", "ui"] },
-    "pure": { "folders": ["core"], "globals": ["PIXI"] }
+    "imports": { "core": [".", "adapter", "canvas", "transitions", "ui"], "adapter": [".", "canvas", "transitions", "ui"] },
+    "pure": { "folders": ["core"], "globals": ["PIXI"] },
+    "names": [{ "name": "dnd5e-combat", "only": ["adapter/engine.mjs"], "why": "only adapter/engine.mjs knows DAS · Core: its API, hooks and flags" }]
   }
 }

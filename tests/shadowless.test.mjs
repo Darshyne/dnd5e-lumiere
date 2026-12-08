@@ -5,7 +5,9 @@ const npc = type => ({ actor: { system: { details: { type } } } });
 
 describe("castsNoShadow", () => {
   it("un objet du moteur n'a pas d'ombre", () => {
-    expect(castsNoShadow({ flags: { "dnd5e-combat": { object: true } } })).toBe(true);
+    // The caller reads the engine flag (adapter/engine.mjs, isEngineObject) and passes the answer.
+    expect(castsNoShadow({ flags: {} }, true)).toBe(true);
+    expect(castsNoShadow(npc({ value: "humanoid" }), true)).toBe(true);
   });
 
   it("un piège du DMG (type personnalisé « Trap ») n'a pas d'ombre", () => {

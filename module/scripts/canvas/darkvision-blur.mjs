@@ -17,6 +17,7 @@
  *   tout), et quand une lumière globale vive éclaire la scène (tout est en lumière vive).
  */
 
+import { engineDaylight } from "../adapter/engine.mjs";
 import { grantsDarkvision, isDaylight, maskScale, screenToMaskMatrix } from "../core/darkvision.mjs";
 import { setting } from "../settings.mjs";
 
@@ -117,19 +118,16 @@ function darkvisionViewers() {
 /**
  * Plein jour : la scène entière est en lumière vive, le flou n'a pas lieu d'être.
  * - Avec le moteur de combat (`dnd5e-combat` ≥ 0.241.0, requis depuis le 2026-11-05 ; la lecture reste prudente — SPEC §9, 0.9.0) : ce
- *   que ses règles disent de la lumière globale (`api.ui.globalLight()`), crépuscule compris — une lumière globale vive
+ *   que ses règles disent de la lumière globale (`api.ui.globalLight()`, lu par adapter/engine.mjs), crépuscule compris — une lumière globale vive
  *   qu'il compte comme faible au-delà de son seuil d'obscurité laisse le flou, comme elle impose le Désavantage.
  * - Sans lui : core/darkvision.mjs, `isDaylight` — lumière globale **vive** et obscurité dans sa plage. Une lumière
  *   globale faible (vu le 2026-09-26 sur Restored Keep : elle coupait le flou) ou hors de sa plage laisse le flou.
  * Un changement d'obscurité rafraîchit l'éclairage (groups/environment.mjs:194), d'où un nouveau passage ici.
  */
 function daylight() {
-  const engine = game.modules.get("dnd5e-combat");
-  const ruled = (engine?.active && engine.api?.active) ? engine.api.ui?.globalLight : null;
-  if ( typeof ruled === "function" ) {
-    try { return ruled() === "bright"; }
-    catch { /* le moteur a échoué : notre propre lecture */ }
-  }
+  // null: no ruling from the engine (absent, inactive or failed), our own reading below.
+  const ruled = engineDaylight();
+  if ( ruled !== null ) return ruled;
   const global = canvas.environment?.globalLightSource;
   return !!global && isDaylight({ active: global.active, bright: global.data.bright, darkness: global.data.darkness },
     canvas.environment.darknessLevel);

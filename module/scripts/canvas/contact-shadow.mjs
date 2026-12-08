@@ -9,6 +9,7 @@
  * compris (token.mjs:1422, 1448). Les hooks sont posés par le point d'entrée.
  */
 
+import { isEngineObject } from "../adapter/engine.mjs";
 import { contactShadowGeometry } from "../core/contact-shadow.mjs";
 import { castsNoShadow } from "../core/shadowless.mjs";
 import { isFallenToken } from "./fallen.mjs";
@@ -28,7 +29,7 @@ const shadows = new WeakMap();
 export function syncContactShadow(token) {
   const mesh = token.mesh;
   if ( !mesh || mesh.destroyed ) return removeContactShadow(token);
-  if ( !setting("contactShadow") || castsNoShadow(token.document) || isFallenToken(token) ) return removeContactShadow(token);
+  if ( !setting("contactShadow") || castsNoShadow(token.document, isEngineObject(token.document)) || isFallenToken(token) ) return removeContactShadow(token);
 
   let shadow = shadows.get(token);
   if ( !shadow || shadow.destroyed ) {

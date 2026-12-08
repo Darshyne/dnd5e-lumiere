@@ -13,6 +13,7 @@
  * (hook `dnd5e-combat.etherealView`, réponse false) quand cette vue est activée.
  */
 
+import { ETHEREAL_PLANE_HOOK, ETHEREAL_VIEW_HOOK, etherealSwitchedOff } from "../adapter/engine.mjs";
 import { ETHEREAL_DEFAULTS, clamp01, haloSize, rgbOf } from "../core/ethereal.mjs";
 import { setting } from "../settings.mjs";
 
@@ -68,16 +69,9 @@ function viewers() {
   return (canvas.tokens?.placeables ?? []).filter(t => t.isOwner);
 }
 
-/** Le moteur de combat a-t-il coupé le plan Éthéré (son interrupteur du MJ) ? Sans lui, l'état seul décide. */
-function engineSwitchedOff() {
-  const engine = game.modules.get("dnd5e-combat");
-  try { return !!(engine?.active && (engine.api?.ethereal?.enabled?.() === false)); }
-  catch { return false; }
-}
-
 /** La vue depuis l'Éthéré est-elle due sur ce client ? */
 export function etherealViewActive() {
-  return !!canvas?.ready && (setting("etherealView") !== false) && !engineSwitchedOff() && viewers().some(isEthereal);
+  return !!canvas?.ready && (setting("etherealView") !== false) && !etherealSwitchedOff() && viewers().some(isEthereal);
 }
 
 export function registerEtherealView() {
@@ -90,9 +84,9 @@ export function registerEtherealView() {
   }
   Hooks.on("destroyToken", token => dropToken(token));
   // L'interrupteur du plan Éthéré du moteur basculé.
-  Hooks.on("dnd5e-combat.etherealPlane", () => refresh());
+  Hooks.on(ETHEREAL_PLANE_HOOK, () => refresh());
   // Le moteur de combat cède sa vue grise à celle-ci (couplage facultatif : sans le moteur, ce hook n'est jamais appelé).
-  Hooks.on("dnd5e-combat.etherealView", () => ((setting("etherealView") !== false) ? false : undefined));
+  Hooks.on(ETHEREAL_VIEW_HOOK, () => ((setting("etherealView") !== false) ? false : undefined));
 }
 
 /** Un réglage, une scène, un état ou un token contrôlé a changé. */

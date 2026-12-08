@@ -9,6 +9,7 @@
  * (échelle, transparence).
  */
 
+import { touchesEngineFlags } from "./adapter/engine.mjs";
 import { onTokenMoved, registerCarriedSounds, removeTokenSound, syncAllSoundsSoon } from "./canvas/carried-sounds.mjs";
 import { refreshAllCastShadows, removeCastShadows, syncCastShadows } from "./canvas/cast-shadows.mjs";
 import { removeContactShadow, syncContactShadow } from "./canvas/contact-shadow.mjs";
@@ -110,7 +111,7 @@ Hooks.once("init", () => {
   Hooks.on("updateToken", (doc, changes) => {
     if ( ("movementAction" in changes) && doc.object ) syncToken(doc.object);
     // Devenu objet du moteur (un piège coché après la pose) : il perd son ombre, ou la retrouve.
-    else if ( foundry.utils.hasProperty(changes, "flags.dnd5e-combat") && doc.object ) syncToken(doc.object);
+    else if ( touchesEngineFlags(changes) && doc.object ) syncToken(doc.object);
     // Orientation du token (issue #4) changée dans sa configuration : se retourner, ou reprendre son image et sa rotation.
     else if ( foundry.utils.hasProperty(changes, `flags.${MODULE_ID}.facing`) && doc.object ) syncToken(doc.object);
     // Hauteur de la lumière portée (un flag) : sa source n'est pas réinitialisée, pas de lightingRefresh.

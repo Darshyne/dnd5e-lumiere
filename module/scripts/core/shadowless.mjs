@@ -1,7 +1,7 @@
 /**
  * Tokens that cast no shadow: they are not creatures standing on the map.
- * - a combat engine object (`flags.dnd5e-combat.object`: placed trap, loot, object on the ground) — the engine's
- *   generic flag, read without depending on it;
+ * - a combat engine object (placed trap, loot, object on the ground) — told by the caller, which reads the engine's
+ *   generic flag through adapter/engine.mjs (`isEngineObject`);
  * - an actor whose creature type is "Trap" (DMG 2024 traps: NPCs with the custom type "Trap");
  * - a Group actor that is neither a party nor an encounter: a treasure, a chest (DAS · Loot container contents,
  *   converted loot).
@@ -15,11 +15,12 @@ const TRAP_TYPE = /^(traps?|pièges?)$/i;
 const CREATURE_GROUPS = new Set(["party", "encounter"]);
 
 /**
- * @param {object} doc   The TokenDocument (or its data).
+ * @param {object} doc                   The TokenDocument (or its data).
+ * @param {boolean} [engineObject=false]  Is it one of the combat engine's objects (`isEngineObject`)?
  * @returns {boolean}
  */
-export function castsNoShadow(doc) {
-  if ( doc?.flags?.["dnd5e-combat"]?.object ) return true;
+export function castsNoShadow(doc, engineObject=false) {
+  if ( engineObject ) return true;
   if ( doc?.actor?.type === "group" ) return !CREATURE_GROUPS.has(doc.actor.system?.type?.value);
   const type = doc?.actor?.system?.details?.type;
   return (type?.value === "custom") && TRAP_TYPE.test(String(type.custom ?? "").trim());

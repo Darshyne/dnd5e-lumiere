@@ -12,6 +12,7 @@
  * l'auditeur : plein volume dedans, décroissant au-delà du bord sur la portée choisie.
  */
 
+import { isStealthHidden } from "../adapter/engine.mjs";
 import { SOUND_DEFAULTS, clampElevation, nearestPointOnPolygons, pickPath, silenced, soundConfig } from "../core/carried-sound.mjs";
 import { MODULE_ID, setting } from "../settings.mjs";
 import { SOUND_BEHAVIOR } from "./sound-behavior.mjs";
@@ -43,9 +44,6 @@ function isDead(actor) {
   const hp = actor.system?.attributes?.hp;
   return Number.isFinite(hp?.value) && Number.isFinite(hp?.max) && (hp.max > 0) && (hp.value <= 0);
 }
-
-/** Caché par la Furtivité du moteur de combat (un effet marqué `flags.dnd5e-combat.hidden`), lu sans le moteur. */
-const stealthHidden = actor => !!actor?.effects?.some?.(e => !e.disabled && e.getFlag?.("dnd5e-combat", "hidden"));
 
 function sourceFor(key) {
   let entry = sources.get(key);
@@ -94,7 +92,7 @@ function syncToken(token) {
   const actor = token.actor;
   const inCombat = !!token.document.combatant && !!game.combat?.started;
   const path = pickPath(config, inCombat);
-  const quiet = silenced({ hidden: token.document.hidden, dead: isDead(actor), stealth: stealthHidden(actor), ethereal: isEthereal(actor),
+  const quiet = silenced({ hidden: token.document.hidden, dead: isDead(actor), stealth: isStealthHidden(actor), ethereal: isEthereal(actor),
     listenerEthereal: listenerEthereal() });
   const { x, y } = token.center;
   const level = token.document.level ?? canvas.level?.id;

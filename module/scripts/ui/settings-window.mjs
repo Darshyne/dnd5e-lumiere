@@ -5,6 +5,7 @@
  * API manque quand même (moteur désactivé à la main) ou refuse la déclaration, les réglages restent dans la liste de Foundry.
  */
 
+import { settingsWindowRegistrar } from "../adapter/engine.mjs";
 import { SETTINGS_TABS } from "../core/settings-tabs.mjs";
 import { MODULE_ID } from "../settings.mjs";
 import { TransitionsApp } from "./transitions-app.mjs";
@@ -28,8 +29,8 @@ const TOOLS = Object.freeze({
 
 export function registerSettingsWindow() {
   Hooks.once("setup", () => {
-    const register = game.modules.get("dnd5e-combat")?.api?.settings?.registerWindow;
-    if ( typeof register !== "function" ) return;
+    const register = settingsWindowRegistrar();
+    if ( !register ) return;
     try {
       register({
         namespace: MODULE_ID,

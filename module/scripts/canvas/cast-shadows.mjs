@@ -20,6 +20,7 @@
  * qui ne parcourt que ces ombres-là.
  */
 
+import { isEngineObject } from "../adapter/engine.mjs";
 import { castsNoShadow } from "../core/shadowless.mjs";
 import { isFallenToken } from "./fallen.mjs";
 import {
@@ -46,7 +47,7 @@ let tickerAdded = false;
 
 export function syncCastShadows(token) {
   const mesh = token.mesh;
-  if ( token.destroyed || !mesh || mesh.destroyed || !setting("lightShadows") || castsNoShadow(token.document)
+  if ( token.destroyed || !mesh || mesh.destroyed || !setting("lightShadows") || castsNoShadow(token.document, isEngineObject(token.document))
     || isFallenToken(token) ) return removeCastShadows(token);
   const pool = pools.get(token) ?? [];
   pools.set(token, pool);
